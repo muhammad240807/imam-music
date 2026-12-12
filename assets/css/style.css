@@ -84,6 +84,7 @@ a {
   z-index: 1;
   display: flex;
   height: calc(100vh - var(--player-h));
+  height: calc(100dvh - var(--player-h));
   width: 100vw;
   overflow: hidden;
 }
@@ -1482,13 +1483,16 @@ a {
 
 /* PLAYER BAR */
 .player-bar {
-  position: relative;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 30;
   height: var(--player-h);
-  background: rgba(11, 13, 21, 0.94);
+  background: rgba(11, 13, 21, 0.96);
   backdrop-filter: blur(28px);
   border-top: 1px solid var(--border-strong);
-  padding: 6px 20px 10px;
+  padding: 6px 20px calc(10px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2118,18 +2122,46 @@ a {
   }
 
   .topbar {
-    padding: 0 12px;
+    height: auto;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .topbar-left {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .nav-arrows {
+    display: none;
+  }
+
+  .search-box {
+    max-width: none;
+  }
+
+  .topbar-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .region-select {
+    max-width: 145px;
+    font-size: 12px;
+    padding: 0 8px;
   }
 
   .main-stage {
-    padding: 16px 14px 32px;
+    padding: 14px 12px 28px;
   }
 
   .hero-card {
     flex-direction: column;
     text-align: center;
-    padding: 20px;
-    gap: 16px;
+    padding: 18px;
+    gap: 14px;
   }
 
   .hero-actions {
@@ -2137,8 +2169,12 @@ a {
   }
 
   .hero-cover {
-    width: 140px;
-    height: 140px;
+    width: 132px;
+    height: 132px;
+  }
+
+  .player-bar {
+    padding: 5px 12px calc(8px + env(safe-area-inset-bottom, 0px));
   }
 
   .player-controls-row {
@@ -2146,9 +2182,33 @@ a {
     gap: 8px;
   }
 
+  .player-cover-wrap {
+    width: 42px;
+    height: 42px;
+  }
+
+  .player-center {
+    gap: 4px;
+  }
+
+  .ctrl-sub {
+    display: none;
+  }
+
   .player-right {
     display: flex;
     gap: 4px;
+  }
+
+  .toast-stack {
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--player-h) + 10px);
+  }
+
+  .toast {
+    font-size: 12px;
+    padding: 8px 12px;
   }
 
   .track-row {

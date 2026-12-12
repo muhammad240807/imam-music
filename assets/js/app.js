@@ -63,6 +63,7 @@
     drawerTab: 'queue',
     pendingPlaylistTrack: null,
     retryCount: 0,
+    consecutiveFailures: 0,
     listenedAccumulator: 0,
     useFallbackAudio: false,
   };
@@ -100,6 +101,9 @@
 
   function toast(msg) {
     const stack = $('toastStack');
+    while (stack.children.length >= 2) {
+      stack.firstElementChild.remove();
+    }
     const el = document.createElement('div');
     el.className = 'toast';
     el.textContent = msg;
@@ -599,11 +603,17 @@
 
     state.isLoadingAudio = false;
     state.isPlaying = false;
+    state.consecutiveFailures = (state.consecutiveFailures || 0) + 1;
     updatePlayerUI();
-    toast(`Gagal memutar "${track.title}". Lanjut ke lagu berikutnya...`);
-    setTimeout(() => {
-      if (state.queue.length > 1 || state.autoRadio) playNext(true);
-    }, 900);
+    if (state.consecutiveFailures <= 3) {
+      toast(`Lagu "${track.title}" tidak tersedia. Lanjut ke lagu berikutnya...`);
+      setTimeout(() => {
+        if (state.queue.length > 1 || state.autoRadio) playNext(true);
+      }, 900);
+    } else {
+      state.consecutiveFailures = 0;
+      toast('Beberapa lagu gagal dimuat. Silakan pilih lagu lain atau cek koneksi.');
+    }
   }
 
   function togglePlayPause() {
@@ -1111,7 +1121,7 @@
       <article class="track-card ${isPlaying ? 'playing' : ''}" data-track-card data-track-key="${escHtml(track.track_key)}" data-ctx="${escHtml(listContextKey)}">
         <div class="card-art" data-action="play">
           ${track.cover
-        ? `<img src="${escHtml(track.cover)}" loading="lazy" alt="${escHtml(track.title)}" />`
+        ? `<img src="${escHtml(track.cover)}" loading="lazy" alt="${escHtml(track.title)}" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')" /><div class="art-placeholder hidden">🎵</div>`
         : `<div class="art-placeholder">🎵</div>`}
           <span class="card-badge ${badgeCls}">${escHtml(badgeText)}</span>
           <button class="card-play-fab" title="Putar Lagu">▶</button>
@@ -2188,6 +2198,7 @@
         if (el !== getActiveAudio()) return;
         state.isPlaying = true;
         state.isLoadingAudio = false;
+        state.consecutiveFailures = 0;
         updatePlayerUI();
       });
       el.addEventListener('pause', () => {
